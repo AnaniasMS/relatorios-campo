@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>Relatórios de Campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef3ea;color:#1c2b1a}
+header{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 5px rgba(0,0,0,.12)}
+.card h2{margin:0 0 12px;font-size:19px;color:#1b5e20}
+label{display:block;font-weight:600;margin:12px 0 5px;font-size:15px}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;padding:13px;border:1.5px solid #b9c8b4;border-radius:10px;font-size:16px;background:#fbfdfb}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+button,.btn{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#2e7d32;color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+button.sec{background:#e3eee0;color:#1b5e20}button.perigo{background:#fbe9e7;color:#b71c1c}button.zap{background:#25d366;color:#063d1e}
+button:active{transform:scale(.98)}
+.barra{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.barra button{flex:1;min-width:140px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{padding:9px 14px;border-radius:999px;background:#e3eee0;color:#1b5e20;font-weight:700;cursor:pointer;border:2px solid transparent;font-size:14px}
+.chip.on{background:#2e7d32;color:#fff}
+.atalhos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.atalho{padding:8px 12px;font-size:13px;background:#f1f6ee;color:#33691e;border:1px solid #c5d8bd}
+.relatorio-item h3{margin:0 0 4px;font-size:18px}.meta{color:#5a6b57;font-size:14px;line-height:1.5}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acoes button{flex:1;min-width:105px;padding:12px 8px;font-size:14px}
+.esp{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid #e4ecdf}
+.esp input[type=checkbox]{width:26px;height:26px;accent-color:#2e7d32;flex:none}
+.esp .nome{flex:1}.esp .nome b{display:block;font-size:16px}.esp .nome i{color:#5a6b57;font-size:13px}
+.esp select{width:128px;padding:9px;font-size:14px}
+.sel-resumo{background:#f1f8e9;border:1px solid #c5d8bd;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.foto{border:1px solid #d7e3d0;border-radius:12px;overflow:hidden;background:#fff}
+.foto img{width:100%;height:130px;object-fit:cover;display:block}
+.foto input{border:0;border-top:1px solid #e4ecdf;border-radius:0;padding:10px;font-size:14px}
+.foto button{width:100%;border-radius:0;padding:10px;font-size:14px}
+input[type=file]{width:100%;padding:14px;border:2px dashed #8fbc8a;border-radius:12px;background:#f6faf3;font-size:15px}
+.vazio{text-align:center;color:#5a6b57;padding:30px 10px;line-height:1.6}
+.aviso{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.5}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#1b5e20;color:#fff;padding:13px 20px;border-radius:999px;font-weight:700;z-index:60;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.oculto{display:none!important}
+/* Relatório A4 */
+#folha{background:#fff;max-width:820px;margin:14px auto;padding:42px 46px;box-shadow:0 2px 14px rgba(0,0,0,.18);line-height:1.6;font-size:15.5px}
+#folha h1{text-align:center;color:#1b5e20;font-size:24px;margin:0 0 4px}
+#folha .sub{text-align:center;color:#5a6b57;margin-bottom:22px}
+#folha h2{color:#1b5e20;font-size:18px;border-bottom:2px solid #a5d6a7;padding-bottom:4px;margin:24px 0 10px}
+#folha table{width:100%;border-collapse:collapse;margin:10px 0}
+#folha th,#folha td{border:1px solid #b9c8b4;padding:8px 10px;text-align:left;font-size:14.5px}
+#folha th{background:#e8f5e9}
+#folha .id td:first-child{font-weight:700;width:210px;background:#f6faf3}
+#folha figure{margin:14px 0;text-align:center}
+#folha figure img{max-width:100%;max-height:420px;border-radius:8px}
+#folha figcaption{color:#5a6b57;font-size:13.5px;margin-top:6px}
+#folha .assinatura{margin-top:56px;text-align:center}
+#folha .linha-ass{width:320px;border-top:1.5px solid #333;margin:0 auto 6px}
+#folha ul{margin:8px 0;padding-left:22px}
+@media(max-width:560px){#folha{padding:24px 18px}}
+@media print{
+ body{background:#fff}header,main .noprint,#toast{display:none!important}
+ main{padding:0;max-width:none}
+ #folha{box-shadow:none;margin:0;max-width:none;padding:10mm 4mm}
+ #folha h2{page-break-after:avoid}#folha figure{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>🌱 Relatórios de Campo</h1>
+ <p>Avaliação de canavial e outras culturas — salvo no seu aparelho, sem custo.</p>
+</header>
+<main>
+ <!-- LISTA -->
+ <section id="tela-lista">
+  <div class="barra">
+   <button id="btn-novo" style="font-size:18px;padding:17px">➕ Novo relatório</button>
+   <button id="btn-instalar" class="sec oculto">📲 Instalar o aplicativo</button>
+  </div>
+  <div class="card">
+   <h2>📋 Meus relatórios</h2>
+   <input type="search" id="busca" placeholder="Buscar por fazenda, talhão ou data…">
+   <div id="lista"></div>
+  </div>
+  <p class="aviso">💾 Os relatórios ficam guardados neste aparelho. Para não perder, gere o PDF (Imprimir/Salvar PDF) e guarde ou envie pelo WhatsApp.</p>
+ </section>
+
+ <!-- EDITOR -->
+ <section id="tela-editor" class="oculto">
+  <div class="barra noprint">
+   <button class="sec" id="btn-voltar">⬅️ Meus relatórios</button>
+   <button id="btn-salvar">💾 Salvar</button>
+   <button id="btn-ver">👁️ Ver relatório</button>
+  </div>
+
+  <div class="card">
+   <h2>📌 Identificação</h2>
+   <div class="grid">
+    <div><label>Fazenda / propriedade</label><input type="text" id="f-fazenda" placeholder="Ex.: Fazenda Boa Esperança"></div>
+    <div><label>Talhões avaliados</label><input type="text" id="f-talhoes" placeholder="Ex.: E-11, E-12 e E-13"></div>
+    <div><label>Data da avaliação</label><input type="date" id="f-data"></div>
+    <div><label>Responsável pela avaliação</label><input type="text" id="f-responsavel" placeholder="Seu nome"></div>
+    <div><label>Cultura</label><input type="text" id="f-cultura" placeholder="Ex.: Cana-de-açúcar"></div>
+    <div><label>Município / local (opcional)</label><input type="text" id="f-local" placeholder="Ex.: Presidente Prudente – SP"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>🌿 Desenvolvimento e estande</h2>
+   <label>Condição geral do desenvolvimento</label>
+   <select id="f-condicao">
+    <option value="">— selecionar —</option>
+    <option>Satisfatória</option><option>Boa</option><option>Muito boa</option>
+    <option>Regular</option><option>Fraca</option><option>Desuniforme entre talhões</option>
+   </select>
+   <div class="grid">
+    <div><label>Perfilhos por metro linear — mínimo</label><input type="number" id="f-perf-min" inputmode="numeric" placeholder="Ex.: 10"></div>
+    <div><label>Perfilhos por metro linear — máximo</label><input type="number" id="f-perf-max" inputmode="numeric" placeholder="Ex.: 29"></div>
+   </div>
+   <label>Observações do desenvolvimento</label>
+   <textarea id="f-desenvolvimento" placeholder="Descreva o desenvolvimento, falhas, desuniformidade…"></textarea>
+   <div class="atalhos">
+    <button type="button" class="atalho" data-alvo="f-desenvolvimento" data-texto="O canavial apresentava condições satisfatórias de desenvolvimento.">Condições satisfatórias</button>
+    <button type="button" class="atalho" data-alvo="f-desenvolvimento" data-texto="O estande apresentava desuniformidade entre os pontos avaliados, com trechos de menor perfilhamento.">Estande desuniforme</button>
+    <button type="button" class="atalho" data-alvo="f-desenvolvimento" data-texto="Foram observadas falhas no estande em trechos dos talhões avaliados.">Falhas no estande</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>🐛 Sanidade — pragas e doenças</h2>
+   <select id="f-sanidade-tipo">
+    <option value="nenhum">Nenhuma praga ou doença relevante encontrada</option>
+    <option value="descrever">Foram encontradas pragas/doenças (descrever abaixo)</option>
+    <option value="nao-avaliado">Não avaliado</option>
+   </select>
+   <label>Descrição (se houver)</label>
+   <textarea id="f-sanidade" placeholder="Qual praga/doença, onde, intensidade…"></textarea>
+  </div>
+
+  <div class="card">
+   <h2>🔁 Replantio</h2>
+   <select id="f-replantio-tipo">
+    <option value="">— selecionar —</option>
+    <option>Replantio já realizado em alguns talhões</option>
+    <option>Replantio já realizado em todos os talhões avaliados</option>
+    <option>Replantio ainda não realizado</option>
+    <option>Replantio em andamento</option>
+    <option>Não avaliado</option>
+   </select>
+   <label>Observações do replantio</label>
+   <textarea id="f-replantio" placeholder="Quais talhões, pegamento, falhas restantes…"></textarea>
+  </div>
+
+  <div class="card">
+   <h2>💧 Conservação do solo e da água</h2>
+   <div class="chips" id="chips-conservacao"></div>
+   <label>Descrição</label>
+   <textarea id="f-conservacao" placeholder="Terraços, bacias, erosão, estradas, carreadores…"></textarea>
+   <div class="atalhos">
+    <button type="button" class="atalho" data-alvo="f-conservacao" data-texto="Devido às chuvas dos últimos meses, várias bacias dos terraços estavam com acúmulo de água já no seu limite.">Bacias no limite</button>
+    <button type="button" class="atalho" data-alvo="f-conservacao" data-texto="Havia terraços com processos de rompimento seguidos de erosão no interior dos talhões avaliados.">Rompimento e erosão</button>
+    <button type="button" class="atalho" data-alvo="f-conservacao" data-texto="As estruturas de conservação encontravam-se em bom estado, sem sinais de erosão.">Conservação em bom estado</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>🌾 Plantas daninhas</h2>
+   <p class="meta">Marque as espécies encontradas e o nível de infestação de cada uma.</p>
+   <input type="search" id="busca-esp" placeholder="Buscar daninha pelo nome… (ex.: tiririca)">
+   <div class="chips" id="chips-grupo">
+    <span class="chip on" data-grupo="">Todas</span>
+    <span class="chip" data-grupo="Folhas estreitas (gramíneas)">Gramíneas</span>
+    <span class="chip" data-grupo="Folhas largas">Folhas largas</span>
+    <span class="chip" data-grupo="Ciperáceas e outras">Ciperáceas e outras</span>
+    <span class="chip" data-grupo="__marcadas">✔ Marcadas</span>
+   </div>
+   <div class="sel-resumo" id="resumo-esp">Nenhuma espécie marcada ainda.</div>
+   <div id="lista-esp"></div>
+   <label>Outra daninha não listada</label>
+   <div class="grid">
+    <input type="text" id="outra-esp" placeholder="Nome da espécie">
+    <button type="button" class="sec" id="btn-outra-esp">➕ Adicionar à lista</button>
+   </div>
+   <label>Observações sobre as daninhas</label>
+   <textarea id="f-daninhas-obs" placeholder="Onde concentra, manchas, escapes de controle…"></textarea>
+  </div>
+
+  <div class="card">
+   <h2>📷 Fotos do campo</h2>
+   <p class="meta">Adicione várias fotos de uma vez (câmera ou galeria). Elas são reduzidas automaticamente para caber no aparelho e aparecem no relatório.</p>
+   <input type="file" id="fotos-input" accept="image/*" multiple>
+   <div class="fotos" id="lista-fotos"></div>
+  </div>
+
+  <div class="card">
+   <h2>📝 Observações gerais</h2>
+   <textarea id="f-observacoes" placeholder="Outras observações da avaliação…"></textarea>
+  </div>
+
+  <div class="card">
+   <h2>✅ Conclusão e recomendações</h2>
+   <label>Conclusão</label>
+   <textarea id="f-conclusao" placeholder="Conclusão geral da avaliação…"></textarea>
+   <label>Recomendações</label>
+   <textarea id="f-recomendacoes" placeholder="Uma recomendação por linha…"></textarea>
+   <div class="barra">
+    <button type="button" class="sec" id="btn-sugerir">✨ Gerar sugestões a partir do que foi marcado</button>
+   </div>
+   <p class="meta">As sugestões são editáveis e não indicam produto nem dose de herbicida — o manejo deve ser definido com responsável técnico, com produtos registrados.</p>
+  </div>
+
+  <div class="barra noprint">
+   <button id="btn-salvar2">💾 Salvar relatório</button>
+   <button id="btn-ver2">👁️ Ver relatório final</button>
+  </div>
+ </section>
+
+ <!-- VISUALIZAÇÃO -->
+ <section id="tela-relatorio" class="oculto">
+  <div class="barra noprint">
+   <button class="sec" id="btn-voltar-editor">⬅️ Voltar a editar</button>
+   <button id="btn-imprimir">🖨️ Imprimir / Salvar PDF</button>
+   <button class="zap" id="btn-zap">💬 Enviar no WhatsApp</button>
+   <button class="sec" id="btn-baixar">⬇️ Baixar relatório</button>
+  </div>
+  <div id="folha"></div>
+ </section>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const ESPECIES = [{"n": 1, "p": "Capim-colonião", "c": "Panicum maximum", "g": "Folhas estreitas (gramíneas)"}, {"n": 2, "p": "Capim-braquiária", "c": "Brachiaria decumbens", "g": "Folhas estreitas (gramíneas)"}, {"n": 3, "p": "Braquiarão", "c": "Brachiaria brizantha", "g": "Folhas estreitas (gramíneas)"}, {"n": 4, "p": "Capim-marmelada", "c": "Brachiaria plantaginea", "g": "Folhas estreitas (gramíneas)"}, {"n": 5, "p": "Capim-colchão", "c": "Digitaria horizontalis", "g": "Folhas estreitas (gramíneas)"}, {"n": 6, "p": "Capim-amargoso", "c": "Digitaria insularis", "g": "Folhas estreitas (gramíneas)"}, {"n": 7, "p": "Capim-pé-de-galinha", "c": "Eleusine indica", "g": "Folhas estreitas (gramíneas)"}, {"n": 8, "p": "Capim-carrapicho", "c": "Cenchrus echinatus", "g": "Folhas estreitas (gramíneas)"}, {"n": 9, "p": "Grama-seda", "c": "Cynodon dactylon", "g": "Folhas estreitas (gramíneas)"}, {"n": 10, "p": "Capim-camalote", "c": "Rottboellia cochinchinensis", "g": "Folhas estreitas (gramíneas)"}, {"n": 11, "p": "Capim-massambará", "c": "Sorghum halepense", "g": "Folhas estreitas (gramíneas)"}, {"n": 12, "p": "Capim-fino", "c": "Brachiaria mutica", "g": "Folhas estreitas (gramíneas)"}, {"n": 13, "p": "Capim-barbicha-de-alemão", "c": "Chloris polydactyla", "g": "Folhas estreitas (gramíneas)"}, {"n": 14, "p": "Capim-favorito", "c": "Rhynchelytrum repens", "g": "Folhas estreitas (gramíneas)"}, {"n": 15, "p": "Capim-custódio", "c": "Pennisetum setosum", "g": "Folhas estreitas (gramíneas)"}, {"n": 16, "p": "Capim-arroz", "c": "Echinochloa crus-galli", "g": "Folhas estreitas (gramíneas)"}, {"n": 17, "p": "Capim-gengibre", "c": "Paspalum maritimum", "g": "Folhas estreitas (gramíneas)"}, {"n": 18, "p": "Grama-batatais", "c": "Paspalum notatum", "g": "Folhas estreitas (gramíneas)"}, {"n": 19, "p": "Capim-azedo", "c": "Paspalum conjugatum", "g": "Folhas estreitas (gramíneas)"}, {"n": 20, "p": "Capim-tapete", "c": "Dactyloctenium aegyptium", "g": "Folhas estreitas (gramíneas)"}, {"n": 21, "p": "Capim-de-rola", "c": "Eragrostis ciliaris", "g": "Folhas estreitas (gramíneas)"}, {"n": 22, "p": "Capim-jaraguá", "c": "Hyparrhenia rufa", "g": "Folhas estreitas (gramíneas)"}, {"n": 23, "p": "Apaga-fogo", "c": "Alternanthera tenella", "g": "Folhas largas"}, {"n": 24, "p": "Caruru-de-mancha", "c": "Amaranthus viridis", "g": "Folhas largas"}, {"n": 25, "p": "Caruru", "c": "Amaranthus deflexus", "g": "Folhas largas"}, {"n": 26, "p": "Caruru-roxo", "c": "Amaranthus hybridus", "g": "Folhas largas"}, {"n": 27, "p": "Caruru-de-espinho", "c": "Amaranthus spinosus", "g": "Folhas largas"}, {"n": 28, "p": "Carrapicho-rasteiro", "c": "Acanthospermum australe", "g": "Folhas largas"}, {"n": 29, "p": "Carrapicho-de-carneiro", "c": "Acanthospermum hispidum", "g": "Folhas largas"}, {"n": 30, "p": "Mentrasto", "c": "Ageratum conyzoides", "g": "Folhas largas"}, {"n": 31, "p": "Picão-preto", "c": "Bidens pilosa", "g": "Folhas largas"}, {"n": 32, "p": "Buva", "c": "Conyza bonariensis", "g": "Folhas largas"}, {"n": 33, "p": "Falsa-serralha", "c": "Emilia sonchifolia", "g": "Folhas largas"}, {"n": 34, "p": "Erva-de-touro", "c": "Tridax procumbens", "g": "Folhas largas"}, {"n": 35, "p": "Serralha", "c": "Sonchus oleraceus", "g": "Folhas largas"}, {"n": 36, "p": "Erva-de-botão", "c": "Eclipta alba", "g": "Folhas largas"}, {"n": 37, "p": "Melão-de-são-caetano", "c": "Momordica charantia", "g": "Folhas largas"}, {"n": 38, "p": "Nabiça", "c": "Raphanus raphanistrum", "g": "Folhas largas"}, {"n": 39, "p": "Mastruz", "c": "Lepidium virginicum", "g": "Folhas largas"}, {"n": 40, "p": "Corda-de-viola", "c": "Ipomoea hederifolia", "g": "Folhas largas"}, {"n": 41, "p": "Corda-de-viola", "c": "Ipomoea grandifolia", "g": "Folhas largas"}, {"n": 42, "p": "Corda-de-viola", "c": "Ipomoea quamoclit", "g": "Folhas largas"}, {"n": 43, "p": "Merremia", "c": "Merremia cissoides", "g": "Folhas largas"}, {"n": 44, "p": "Merremia", "c": "Merremia aegyptia", "g": "Folhas largas"}, {"n": 45, "p": "Erva-de-santa-luzia", "c": "Chamaesyce hirta", "g": "Folhas largas"}, {"n": 46, "p": "Erva-andorinha", "c": "Chamaesyce hyssopifolia", "g": "Folhas largas"}, {"n": 47, "p": "Gervão-branco", "c": "Croton glandulosus", "g": "Folhas largas"}, {"n": 48, "p": "Leiteiro", "c": "Euphorbia heterophylla", "g": "Folhas largas"}, {"n": 49, "p": "Quebra-pedra", "c": "Phyllanthus tenellus", "g": "Folhas largas"}, {"n": 50, "p": "Mamona", "c": "Ricinus communis", "g": "Folhas largas"}, {"n": 51, "p": "Carrapicho-beiço-de-boi", "c": "Desmodium incanum", "g": "Folhas largas"}, {"n": 52, "p": "Fedegoso", "c": "Senna obtusifolia", "g": "Folhas largas"}, {"n": 53, "p": "Mata-pasto", "c": "Senna occidentalis", "g": "Folhas largas"}, {"n": 54, "p": "Mucuna-preta", "c": "Mucuna aterrima", "g": "Folhas largas"}, {"n": 55, "p": "Rubim", "c": "Leonurus sibiricus", "g": "Folhas largas"}, {"n": 56, "p": "Guanxuma", "c": "Sida rhombifolia", "g": "Folhas largas"}, {"n": 57, "p": "Malvastro", "c": "Sida cordifolia", "g": "Folhas largas"}, {"n": 58, "p": "Beldroega", "c": "Portulaca oleracea", "g": "Folhas largas"}, {"n": 59, "p": "Poaia-branca", "c": "Richardia brasiliensis", "g": "Folhas largas"}, {"n": 60, "p": "Erva-quente", "c": "Spermacoce latifolia", "g": "Folhas largas"}, {"n": 61, "p": "Vassourinha-de-botão", "c": "Spermacoce verticillata", "g": "Folhas largas"}, {"n": 62, "p": "Balãozinho", "c": "Cardiospermum halicacabum", "g": "Folhas largas"}, {"n": 63, "p": "Joá-de-capote", "c": "Nicandra physalodes", "g": "Folhas largas"}, {"n": 64, "p": "Maria-pretinha", "c": "Solanum americanum", "g": "Folhas largas"}, {"n": 65, "p": "Tiririca", "c": "Cyperus rotundus", "g": "Ciperáceas e outras"}, {"n": 66, "p": "Tiririca-amarela", "c": "Cyperus esculentus", "g": "Ciperáceas e outras"}, {"n": 67, "p": "Junquinho", "c": "Cyperus flavus", "g": "Ciperáceas e outras"}, {"n": 68, "p": "Junquinho", "c": "Cyperus ferax", "g": "Ciperáceas e outras"}, {"n": 69, "p": "Tiririca-do-brejo", "c": "Cyperus difformis", "g": "Ciperáceas e outras"}, {"n": 70, "p": "Trapoeraba", "c": "Commelina benghalensis", "g": "Ciperáceas e outras"}];
+const CONSERVACAO = ["Bacias dos terraços no limite","Terraços rompidos","Erosão no interior dos talhões","Sulcos/voçorocas","Assoreamento","Estradas/carreadores danificados","Conservação em bom estado"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let atual = null; // relatório em edição
+let grupoFiltro = "";
+
+/* ---------- IndexedDB ---------- */
+function abrirDB(){return new Promise((ok,erro)=>{
+ const req = indexedDB.open("relatorios-campo",1);
+ req.onupgradeneeded = ()=>{ req.result.createObjectStore("relatorios",{keyPath:"id"}); };
+ req.onsuccess = ()=>ok(req.result); req.onerror = ()=>erro(req.error);
+});}
+async function dbTodos(){const db=await abrirDB();return new Promise((ok,erro)=>{
+ const req=db.transaction("relatorios").objectStore("relatorios").getAll();
+ req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>erro(req.error);});}
+async function dbSalvar(r){const db=await abrirDB();return new Promise((ok,erro)=>{
+ const tx=db.transaction("relatorios","readwrite");tx.objectStore("relatorios").put(r);
+ tx.oncomplete=()=>ok();tx.onerror=()=>erro(tx.error);});}
+async function dbExcluir(id){const db=await abrirDB();return new Promise((ok,erro)=>{
+ const tx=db.transaction("relatorios","readwrite");tx.objectStore("relatorios").delete(id);
+ tx.oncomplete=()=>ok();tx.onerror=()=>erro(tx.error);});}
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200);}
+function hojeISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dataBR(iso){if(!iso)return "";const p=iso.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso;}
+function novoRelatorio(){return{id:"r"+Date.now()+Math.random().toString(36).slice(2,7),criadoEm:Date.now(),atualizadoEm:Date.now(),
+ fazenda:"",talhoes:"",data:hojeISO(),responsavel:"",cultura:"Cana-de-açúcar",local:"",
+ condicao:"",perfMin:"",perfMax:"",desenvolvimento:"",sanidadeTipo:"nenhum",sanidade:"",
+ replantioTipo:"",replantio:"",conservacaoMarcas:[],conservacao:"",
+ daninhas:{},daninhasObs:"",fotos:[],observacoes:"",conclusao:"",recomendacoes:""};}
+
+/* ---------- Telas ---------- */
+function mostrar(tela){
+ ["tela-lista","tela-editor","tela-relatorio"].forEach(t=>$(t).classList.toggle("oculto",t!==tela));
+ window.scrollTo(0,0);
+}
+
+/* ---------- Lista ---------- */
+async function renderLista(){
+ const termo = $("busca").value.trim().toLowerCase();
+ let rels = await dbTodos();
+ rels.sort((a,b)=>(b.atualizadoEm||0)-(a.atualizadoEm||0));
+ if(termo) rels = rels.filter(r=>[r.fazenda,r.talhoes,dataBR(r.data),r.cultura].join(" ").toLowerCase().includes(termo));
+ const caixa = $("lista");
+ if(!rels.length){caixa.innerHTML='<div class="vazio">Nenhum relatório ainda.<br>Toque em <b>➕ Novo relatório</b> para começar.</div>';return;}
+ caixa.innerHTML = rels.map(r=>{
+  const nd = Object.keys(r.daninhas||{}).length;
+  return `<div class="card relatorio-item" style="margin:12px 0">
+   <h3>${esc(r.fazenda||"Sem fazenda informada")}</h3>
+   <div class="meta">Talhões: ${esc(r.talhoes||"—")} · ${esc(dataBR(r.data))} · ${esc(r.cultura||"")}<br>
+   ${nd} planta(s) daninha(s) marcada(s) · ${(r.fotos||[]).length} foto(s)${r.responsavel?" · "+esc(r.responsavel):""}</div>
+   <div class="acoes">
+    <button data-acao="ver" data-id="${r.id}">👁️ Ver</button>
+    <button class="sec" data-acao="editar" data-id="${r.id}">✏️ Editar</button>
+    <button class="sec" data-acao="duplicar" data-id="${r.id}">📄 Duplicar</button>
+    <button class="perigo" data-acao="excluir" data-id="${r.id}">🗑️ Excluir</button>
+   </div></div>`;}).join("");
+}
+$("lista").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-acao]");if(!b)return;
+ const rels=await dbTodos();const r=rels.find(x=>x.id===b.dataset.id);if(!r)return;
+ if(b.dataset.acao==="editar"){abrirEditor(r);}
+ else if(b.dataset.acao==="ver"){atual=r;renderRelatorio();mostrar("tela-relatorio");}
+ else if(b.dataset.acao==="duplicar"){
+   const copia=JSON.parse(JSON.stringify(r));
+   copia.id="r"+Date.now()+Math.random().toString(36).slice(2,7);
+   copia.criadoEm=Date.now();copia.atualizadoEm=Date.now();
+   copia.fazenda=(copia.fazenda||"Relatório")+" (cópia)";
+   await dbSalvar(copia);toast("📄 Relatório duplicado");renderLista();
+ }
+ else if(b.dataset.acao==="excluir"){
+   if(confirm("Excluir o relatório de "+(r.fazenda||"sem fazenda")+" ("+dataBR(r.data)+")? Não dá para desfazer.")){
+     await dbExcluir(r.id);toast("🗑️ Relatório excluído");renderLista();
+   }
+ }
+});
+$("busca").addEventListener("input",renderLista);
+$("btn-novo").addEventListener("click",()=>abrirEditor(novoRelatorio()));
+
+/* ---------- Editor ---------- */
+const CAMPOS=[["f-fazenda","fazenda"],["f-talhoes","talhoes"],["f-data","data"],["f-responsavel","responsavel"],
+ ["f-cultura","cultura"],["f-local","local"],["f-condicao","condicao"],["f-perf-min","perfMin"],["f-perf-max","perfMax"],
+ ["f-desenvolvimento","desenvolvimento"],["f-sanidade-tipo","sanidadeTipo"],["f-sanidade","sanidade"],
+ ["f-replantio-tipo","replantioTipo"],["f-replantio","replantio"],["f-conservacao","conservacao"],
+ ["f-daninhas-obs","daninhasObs"],["f-observacoes","observacoes"],["f-conclusao","conclusao"],["f-recomendacoes","recomendacoes"]];
+function abrirEditor(r){
+ atual=r;
+ CAMPOS.forEach(([id,chave])=>{$(id).value=r[chave]||"";});
+ renderChipsConservacao();renderEspecies();renderFotos();
+ mostrar("tela-editor");
+}
+function coletar(){
+ CAMPOS.forEach(([id,chave])=>{atual[chave]=$(id).value.trim();});
+ atual.atualizadoEm=Date.now();
+ return atual;
+}
+async function salvar(silencioso){
+ coletar();
+ try{await dbSalvar(atual);if(!silencioso)toast("💾 Relatório salvo no aparelho");}
+ catch(e){toast("⚠️ Não deu para salvar: memória do aparelho cheia. Gere o PDF e exclua relatórios antigos.");}
+}
+let autosaveH=null;
+document.addEventListener("input",e=>{
+ if(!atual||$("tela-editor").classList.contains("oculto"))return;
+ if(e.target.id==="busca"||e.target.id==="busca-esp")return;
+ clearTimeout(autosaveH);autosaveH=setTimeout(()=>salvar(true),900);
+});
+$("btn-salvar").addEventListener("click",()=>salvar(false));
+$("btn-salvar2").addEventListener("click",()=>salvar(false));
+$("btn-voltar").addEventListener("click",async()=>{await salvar(true);renderLista();mostrar("tela-lista");});
+$("btn-ver").addEventListener("click",async()=>{await salvar(true);renderRelatorio();mostrar("tela-relatorio");});
+$("btn-ver2").addEventListener("click",async()=>{await salvar(true);renderRelatorio();mostrar("tela-relatorio");});
+$("btn-voltar-editor").addEventListener("click",()=>{abrirEditor(atual);});
+document.querySelectorAll(".atalho").forEach(b=>b.addEventListener("click",()=>{
+ const alvo=$(b.dataset.alvo);
+ alvo.value=(alvo.value.trim()?alvo.value.trim()+" ":"")+b.dataset.texto;
+ alvo.dispatchEvent(new Event("input",{bubbles:true}));
+}));
+
+/* Conservação: chips marcáveis */
+function renderChipsConservacao(){
+ $("chips-conservacao").innerHTML=CONSERVACAO.map(c=>
+  `<span class="chip ${atual.conservacaoMarcas.includes(c)?"on":""}" data-cons="${esc(c)}">${atual.conservacaoMarcas.includes(c)?"✔ ":""}${esc(c)}</span>`).join("");
+}
+$("chips-conservacao").addEventListener("click",e=>{
+ const chip=e.target.closest("[data-cons]");if(!chip)return;
+ const c=chip.dataset.cons;const i=atual.conservacaoMarcas.indexOf(c);
+ if(i>=0)atual.conservacaoMarcas.splice(i,1);else atual.conservacaoMarcas.push(c);
+ renderChipsConservacao();salvar(true);
+});
+
+/* ---------- Plantas daninhas ---------- */
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function renderEspecies(){
+ const termo=norm($("busca-esp").value.trim());
+ let lista=ESPECIES.filter(sp=>{
+   if(grupoFiltro==="__marcadas"&&!(sp.c in atual.daninhas))return false;
+   if(grupoFiltro&&grupoFiltro!=="__marcadas"&&sp.g!==grupoFiltro)return false;
+   if(termo&&!norm(sp.p+" "+sp.c).includes(termo))return false;
+   return true;
+ });
+ // espécies personalizadas marcadas entram no topo quando não há filtro de grupo
+ const personalizadas=Object.keys(atual.daninhas).filter(c=>!ESPECIES.some(sp=>sp.c===c))
+   .map(c=>({p:c,c:c,g:"Outra"}))
+   .filter(sp=>(!grupoFiltro||grupoFiltro==="__marcadas")&&(!termo||norm(sp.p).includes(termo)));
+ lista=[...personalizadas,...lista];
+ $("lista-esp").innerHTML=lista.length?lista.map(sp=>{
+  const marcada=sp.c in atual.daninhas;const nivel=atual.daninhas[sp.c]||"Moderada";
+  return `<div class="esp">
+   <input type="checkbox" data-esp="${esc(sp.c)}" ${marcada?"checked":""} aria-label="Marcar ${esc(sp.p)}">
+   <div class="nome"><b>${esc(sp.p)}</b><i>${esc(sp.c)} · ${esc(sp.g)}</i></div>
+   <select data-nivel="${esc(sp.c)}" ${marcada?"":"disabled"}>
+    ${["Leve","Moderada","Alta"].map(n=>`<option ${n===nivel?"selected":""}>${n}</option>`).join("")}
+   </select></div>`;}).join("")
+  :'<div class="vazio">Nenhuma espécie encontrada nessa busca.</div>';
+ const marcadas=Object.entries(atual.daninhas);
+ $("resumo-esp").innerHTML=marcadas.length
+  ?"<b>"+marcadas.length+" espécie(s) marcada(s):</b> "+marcadas.map(([c,n])=>{
+     const sp=ESPECIES.find(x=>x.c===c);return esc(sp?sp.p:c)+" ("+esc(n.toLowerCase())+")";}).join(" · ")
+  :"Nenhuma espécie marcada ainda.";
+}
+$("lista-esp").addEventListener("change",e=>{
+ const cx=e.target.closest("input[data-esp]");const sel=e.target.closest("select[data-nivel]");
+ if(cx){if(cx.checked)atual.daninhas[cx.dataset.esp]="Moderada";else delete atual.daninhas[cx.dataset.esp];}
+ if(sel){atual.daninhas[sel.dataset.nivel]=sel.value;}
+ renderEspecies();salvar(true);
+});
+$("busca-esp").addEventListener("input",renderEspecies);
+$("chips-grupo").addEventListener("click",e=>{
+ const chip=e.target.closest("[data-grupo]");if(!chip)return;
+ grupoFiltro=chip.dataset.grupo;
+ document.querySelectorAll("#chips-grupo .chip").forEach(c=>c.classList.toggle("on",c===chip));
+ renderEspecies();
+});
+$("btn-outra-esp").addEventListener("click",()=>{
+ const nome=$("outra-esp").value.trim();if(!nome){toast("Escreva o nome da espécie");return;}
+ atual.daninhas[nome]="Moderada";$("outra-esp").value="";renderEspecies();salvar(true);
+ toast("🌾 "+nome+" adicionada e marcada");
+});
+
+/* ---------- Fotos ---------- */
+function comprimirFoto(file){return new Promise((ok,erro)=>{
+ const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{
+   const max=1280;let w=img.naturalWidth,h=img.naturalHeight;
+   const escala=Math.min(1,max/Math.max(w,h));w=Math.round(w*escala);h=Math.round(h*escala);
+   const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+   cv.getContext("2d").drawImage(img,0,0,w,h);
+   URL.revokeObjectURL(url);
+   ok(cv.toDataURL("image/jpeg",0.78));
+ };
+ img.onerror=erro;img.src=url;
+});}
+$("fotos-input").addEventListener("change",async e=>{
+ const arquivos=[...e.target.files];e.target.value="";
+ if(!arquivos.length)return;
+ toast("📷 Adicionando "+arquivos.length+" foto(s)…");
+ for(const f of arquivos){
+   try{const dados=await comprimirFoto(f);atual.fotos.push({dados,legenda:""});}
+   catch(err){/* ignora arquivo inválido */}
+ }
+ renderFotos();await salvar(true);toast("📷 Fotos adicionadas ao relatório");
+});
+function renderFotos(){
+ $("lista-fotos").innerHTML=atual.fotos.map((f,i)=>`
+  <div class="foto"><img src="${f.dados}" alt="Foto do campo ${i+1}">
+   <input type="text" data-legenda="${i}" value="${esc(f.legenda)}" placeholder="Legenda da foto ${i+1}">
+   <button type="button" class="perigo" data-excluir-foto="${i}">🗑️ Excluir foto</button>
+  </div>`).join("");
+}
+$("lista-fotos").addEventListener("input",e=>{
+ const inp=e.target.closest("input[data-legenda]");if(!inp)return;
+ atual.fotos[Number(inp.dataset.legenda)].legenda=inp.value;
+});
+$("lista-fotos").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-excluir-foto]");if(!b)return;
+ if(confirm("Excluir esta foto do relatório?")){
+   atual.fotos.splice(Number(b.dataset.excluirFoto),1);renderFotos();salvar(true);
+ }
+});
+
+/* ---------- Sugestões ---------- */
+$("btn-sugerir").addEventListener("click",()=>{
+ coletar();const r=atual;const sug=[];
+ const marcas=r.conservacaoMarcas||[];
+ if(marcas.some(m=>/rompid|eros/i.test(m))||/rompimento|erosão/i.test(r.conservacao))
+   sug.push("Priorizar o reparo dos terraços rompidos e a contenção dos processos erosivos no interior dos talhões, antes do agravamento no período chuvoso.");
+ if(marcas.some(m=>/bacias/i.test(m))||/bacias/i.test(r.conservacao))
+   sug.push("Inspecionar e, quando necessário, reforçar/ampliar as bacias de contenção que se encontram no limite de acumulação de água.");
+ const dan=Object.entries(r.daninhas);
+ if(dan.length){
+   const altas=dan.filter(([,n])=>n==="Alta").map(([c])=>{const sp=ESPECIES.find(x=>x.c===c);return sp?sp.p:c;});
+   sug.push("Definir o manejo das plantas daninhas identificadas ("+dan.length+" espécie(s)) com responsável técnico habilitado, utilizando produtos registrados para a cultura e respeitando o estádio de desenvolvimento"+
+     (altas.length?"; atenção prioritária às de infestação alta: "+altas.join(", "):"")+".");
+   if(dan.some(([c])=>/Cyperus|Sorghum halepense|Cynodon/i.test(c)))
+     sug.push("Espécies de persistência vegetativa (como tiririca, capim-massambará e grama-seda) exigem manejo específico e monitoramento de rebrota, pois o controle apenas da parte aérea tende a ser insuficiente.");
+ }
+ if(r.perfMin!==""&&r.perfMax!==""&&Number(r.perfMax)-Number(r.perfMin)>=10)
+   sug.push("Monitorar os trechos de menor estande (a faixa de "+r.perfMin+" a "+r.perfMax+" perfilhos por metro linear indica desuniformidade) e avaliar a necessidade de replantio complementar nas falhas.");
+ if(/já realizado/i.test(r.replantioTipo))
+   sug.push("Acompanhar o pegamento do replantio já realizado e registrar os trechos que ainda apresentarem falhas.");
+ if(r.sanidadeTipo==="nenhum")
+   sug.push("Manter o monitoramento fitossanitário de rotina, mesmo sem pragas ou doenças relevantes nesta avaliação.");
+ if(r.sanidadeTipo==="descrever"&&r.sanidade)
+   sug.push("Acompanhar a evolução das pragas/doenças descritas e definir o manejo com responsável técnico, se necessário.");
+ if(!sug.length){toast("Marque itens nas seções para gerar sugestões");return;}
+ const campo=$("f-recomendacoes");
+ campo.value=sug.join("\n");
+ campo.dispatchEvent(new Event("input",{bubbles:true}));
+ toast("✨ Sugestões geradas — revise e edite como quiser");
+ campo.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+/* ---------- Relatório final ---------- */
+function paragrafos(texto){return String(texto||"").split(/\n+/).filter(t=>t.trim()).map(t=>"<p>"+esc(t.trim())+"</p>").join("");}
+function htmlRelatorio(r){
+ const dan=Object.entries(r.daninhas||{});
+ const linhasId=[
+  ["Fazenda / propriedade",r.fazenda],["Talhões avaliados",r.talhoes],
+  ["Data da avaliação",dataBR(r.data)],["Responsável pela avaliação",r.responsavel],
+  ["Cultura",r.cultura],["Município / local",r.local]
+ ].filter(([,v])=>v).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+ let h=`<h1>Relatório de Avaliação de Campo</h1>
+ <div class="sub">${esc(r.cultura||"")}${r.fazenda?" — "+esc(r.fazenda):""}${r.data?" · "+esc(dataBR(r.data)):""}</div>`;
+ if(linhasId)h+=`<table class="id">${linhasId}</table>`;
+ h+=`<h2>1. Objetivo</h2><p>Avaliar as condições de desenvolvimento, sanidade, conservação do solo e da água e infestação de plantas daninhas${r.talhoes?" nos talhões "+esc(r.talhoes):" nos talhões avaliados"}${r.fazenda?", na "+esc(r.fazenda):""}, registrando os pontos que demandam acompanhamento ou intervenção.</p>`;
+ // Desenvolvimento
+ const dev=[];
+ if(r.condicao)dev.push("Condição geral do desenvolvimento: <b>"+esc(r.condicao.toLowerCase())+"</b>.");
+ if(r.perfMin!==""&&r.perfMax!=="")dev.push("Estande variando entre <b>"+esc(r.perfMin)+" e "+esc(r.perfMax)+" perfilhos por metro linear</b>."+
+   (Number(r.perfMax)-Number(r.perfMin)>=10?" A amplitude da faixa indica desuniformidade do estande entre os pontos avaliados.":""));
+ else if(r.perfMin!==""||r.perfMax!=="")dev.push("Estande de aproximadamente <b>"+esc(r.perfMin||r.perfMax)+" perfilhos por metro linear</b>.");
+ if(dev.length||r.desenvolvimento)h+=`<h2>2. Desenvolvimento e estande</h2>`+(dev.length?"<p>"+dev.join(" ")+"</p>":"")+paragrafos(r.desenvolvimento);
+ // Sanidade
+ if(r.sanidadeTipo==="nenhum")h+=`<h2>3. Sanidade</h2><p>Durante a avaliação não foram encontradas pragas ou doenças que mereçam comentário ou intervenção no momento.</p>`+paragrafos(r.sanidade);
+ else if(r.sanidadeTipo==="descrever"&&r.sanidade)h+=`<h2>3. Sanidade</h2>`+paragrafos(r.sanidade);
+ // Replantio
+ if(r.replantioTipo||r.replantio)h+=`<h2>4. Replantio</h2>`+(r.replantioTipo?"<p>"+esc(r.replantioTipo)+(/já realizado/i.test(r.replantioTipo)?", o que constitui um ponto positivo para a uniformização do estande":"")+".</p>":"")+paragrafos(r.replantio);
+ // Conservação
+ if((r.conservacaoMarcas||[]).length||r.conservacao){
+   h+=`<h2>5. Conservação do solo e da água</h2>`;
+   if((r.conservacaoMarcas||[]).length)h+="<ul>"+r.conservacaoMarcas.map(m=>"<li>"+esc(m)+"</li>").join("")+"</ul>";
+   h+=paragrafos(r.conservacao);
+ }
+ // Daninhas
+ if(dan.length||r.daninhasObs){
+   h+=`<h2>6. Plantas daninhas</h2>`;
+   if(dan.length){
+     h+=`<p>Foram identificadas ${dan.length} espécie(s) de plantas daninhas nos talhões avaliados:</p>
+     <table><tr><th>Nome popular</th><th>Nome científico</th><th>Grupo</th><th>Infestação</th></tr>`+
+     dan.map(([c,n])=>{const sp=ESPECIES.find(x=>x.c===c);
+       return `<tr><td>${esc(sp?sp.p:c)}</td><td><i>${esc(c)}</i></td><td>${esc(sp?sp.g:"—")}</td><td>${esc(n)}</td></tr>`;}).join("")+"</table>";
+   }
+   h+=paragrafos(r.daninhasObs);
+ }
+ if(r.observacoes)h+=`<h2>7. Observações gerais</h2>`+paragrafos(r.observacoes);
+ if(r.conclusao)h+=`<h2>8. Conclusão</h2>`+paragrafos(r.conclusao);
+ if(r.recomendacoes){
+   const itens=r.recomendacoes.split(/\n+/).filter(t=>t.trim());
+   h+=`<h2>9. Recomendações</h2><ul>`+itens.map(t=>"<li>"+esc(t.trim())+"</li>").join("")+"</ul>";
+ }
+ if((r.fotos||[]).length){
+   h+=`<h2>Registro fotográfico</h2>`+r.fotos.map((f,i)=>
+     `<figure><img src="${f.dados}" alt="Foto ${i+1}"><figcaption>${esc(f.legenda||("Foto "+(i+1)+" — registro da avaliação"))}</figcaption></figure>`).join("");
+ }
+ h+=`<div class="assinatura"><div class="linha-ass"></div>${esc(r.responsavel||"Responsável pela avaliação")}${r.data?"<br>"+esc(dataBR(r.data)):""}</div>`;
+ return h;
+}
+function renderRelatorio(){$("folha").innerHTML=htmlRelatorio(atual);}
+$("btn-imprimir").addEventListener("click",()=>window.print());
+function textoResumo(r){
+ const dan=Object.entries(r.daninhas||{});
+ let t="🌱 *Relatório de Avaliação de Campo*\n";
+ if(r.fazenda)t+="Fazenda: "+r.fazenda+"\n";
+ if(r.talhoes)t+="Talhões: "+r.talhoes+"\n";
+ if(r.data)t+="Data: "+dataBR(r.data)+"\n";
+ if(r.cultura)t+="Cultura: "+r.cultura+"\n";
+ if(r.condicao)t+="Desenvolvimento: "+r.condicao+"\n";
+ if(r.perfMin!==""&&r.perfMax!=="")t+="Estande: "+r.perfMin+" a "+r.perfMax+" perfilhos/m linear\n";
+ if(r.sanidadeTipo==="nenhum")t+="Sanidade: sem pragas ou doenças relevantes\n";
+ if(r.replantioTipo)t+="Replantio: "+r.replantioTipo+"\n";
+ if((r.conservacaoMarcas||[]).length)t+="Conservação: "+r.conservacaoMarcas.join("; ")+"\n";
+ if(dan.length)t+="Plantas daninhas ("+dan.length+"): "+dan.map(([c,n])=>{const sp=ESPECIES.find(x=>x.c===c);return (sp?sp.p:c)+" ("+n.toLowerCase()+")";}).join(", ")+"\n";
+ if(r.conclusao)t+="\nConclusão: "+r.conclusao+"\n";
+ if(r.recomendacoes)t+="\nRecomendações:\n"+r.recomendacoes.split(/\n+/).filter(x=>x.trim()).map(x=>"• "+x.trim()).join("\n")+"\n";
+ if(r.responsavel)t+="\nResponsável: "+r.responsavel;
+ return t;
+}
+$("btn-zap").addEventListener("click",()=>{
+ window.open("https://wa.me/?text="+encodeURIComponent(textoResumo(atual)),"_blank");
+});
+$("btn-baixar").addEventListener("click",()=>{
+ const doc="<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><title>Relatório de Avaliação de Campo</title>"+
+ "<style>body{font-family:Georgia,serif;max-width:820px;margin:30px auto;padding:0 24px;line-height:1.6;color:#1c2b1a}"+
+ "h1{text-align:center;color:#1b5e20}.sub{text-align:center;color:#5a6b57}h2{color:#1b5e20;border-bottom:2px solid #a5d6a7;padding-bottom:4px}"+
+ "table{width:100%;border-collapse:collapse}th,td{border:1px solid #b9c8b4;padding:8px}th{background:#e8f5e9}.id td:first-child{font-weight:bold;width:210px;background:#f6faf3}"+
+ "figure{text-align:center}figure img{max-width:100%}figcaption{color:#5a6b57;font-size:13px}.assinatura{margin-top:56px;text-align:center}.linha-ass{width:320px;border-top:1.5px solid #333;margin:0 auto 6px}</style></head><body>"+
+ htmlRelatorio(atual)+"</body></html>";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([doc],{type:"text/html"}));
+ a.download="relatorio-"+(atual.fazenda?norm(atual.fazenda).replace(/[^a-z0-9]+/g,"-"):"campo")+"-"+(atual.data||hojeISO())+".html";
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ toast("⬇️ Relatório baixado");
+});
+
+/* ---------- PWA ---------- */
+let promptInstalar=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstalar=e;$("btn-instalar").classList.remove("oculto");});
+$("btn-instalar").addEventListener("click",async()=>{
+ if(!promptInstalar)return;promptInstalar.prompt();await promptInstalar.userChoice;
+ promptInstalar=null;$("btn-instalar").classList.add("oculto");
+});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+renderLista();
+</script>
+</body>
+</html>
